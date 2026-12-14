@@ -106,7 +106,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .empty .code{font-family:"Orbitron",sans-serif;font-size:46px;letter-spacing:10px;color:var(--gold1);text-shadow:0 0 18px var(--gold2),3px 3px 0 #000}
 
 .bottom{height:170px;display:flex;gap:10px}
-.mine{position:relative;width:280px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #000,0 0 0 3px var(--line)}
+.mine{position:absolute;right:10px;bottom:10px;width:min(26%,300px);aspect-ratio:16/9;z-index:4;overflow:hidden;background:#000;box-shadow:0 0 0 2px #000,0 0 0 3px var(--gold2),0 6px 20px rgba(0,0,0,.7)}
 .mine video{width:100%;height:100%;object-fit:contain}
 .counters{flex:1;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;min-width:0}
 .cnt{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
@@ -166,7 +166,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .civ{display:flex;justify-content:center;gap:12px;margin-top:10px}
 .civ span{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:"Dela Gothic One",sans-serif;font-size:11px}
 .civ i{width:16px;height:16px;transform:rotate(45deg);border:2px solid #000;box-shadow:0 0 10px currentColor}
-@media (max-width:900px){.wrap{flex-direction:column;height:auto}.right{width:auto}.stage{min-height:60vw}.bottom{height:auto;flex-direction:column}.mine{width:100%;height:200px}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.wrap{flex-direction:column;height:auto}.right{width:auto}.stage{min-height:60vw}.mine{width:34%}
   .phases .ph{padding:5px 6px;font-size:10px} header{height:auto;flex-wrap:wrap;padding:8px} .wrap{height:auto}}
 </style>
 </head>
@@ -228,18 +228,15 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
         <button id="btnZoomOff">ズーム解除</button>
       </div>
       <video id="opVideo" autoplay playsinline></video>
+      <div class="mine">
+        <div class="zonelabel me" id="myTag">じぶん</div>
+        <video id="myVideo" autoplay playsinline muted></video>
+      </div>
       <div class="empty" id="opEmpty">
         <div class="big manga">対戦相手を待っています</div>
         <div class="code" id="bigCode">------</div>
         <div>このコードを相手に教えてね</div>
       </div>
-    </div>
-    <div class="bottom">
-      <div class="mine">
-        <div class="zonelabel me" id="myTag">じぶん</div>
-        <video id="myVideo" autoplay playsinline muted></video>
-      </div>
-      <div class="counters" id="counters"></div>
     </div>
   </div>
 
@@ -299,7 +296,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 
 <script>
 // ---------- いつも最新版を使う（ブラウザに古い版が残っていたら読みなおす） ----------
-const APP_VER = '5';
+const APP_VER = '6';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
@@ -428,10 +425,7 @@ function startMyTurn() {
   setTimeout(() => {
     setPhase(1, false);
     if (skipDraw) { addLog('sys', '先攻1ターン目はドローなし'); setPhase(2, false); return; }
-    if (me.deck > 0) {
-      me.deck--; me.hand++; renderCounters(); bump('hand'); send({ t: 'counters', v: me }); SFX.draw();
-      fx('ドロー！', '#ffbf1f', '山札から1まい', 900); addLog('me', myName + '：ドロー');
-    } else { fx('山札切れ…', '#555', 'ドローできない', 1800); addLog('sys', '山札がありません'); }
+    SFX.draw(); fx('ドロー！', '#ffbf1f', '山札から1まい', 900); addLog('me', myName + '：ドロー');
     setTimeout(() => setPhase(2, false), 950);
   }, 1350);
 }
@@ -457,7 +451,7 @@ function gems(n) {
   return h;
 }
 function renderCounters() {
-  const box = $('counters'); box.innerHTML = '';
+  const box = $('counters'); if (!box) return; box.innerHTML = '';
   Object.keys(LABELS).forEach(k => {
     const div = document.createElement('div'); div.className = 'cnt panel';
     div.innerHTML = '<div class="l manga">' + LABELS[k] + (k === 'mana' ? 'ゾーン' : '') + '</div>' +
@@ -471,7 +465,7 @@ function renderCounters() {
   });
 }
 function renderAll() { renderCounters(); }
-function bump(k) { const e = $('num-' + k); if (e) e.classList.add('bump'); }
+function bump(k) {}
 
 // ---------- 宣言ボタン ----------
 const CALLS = {
