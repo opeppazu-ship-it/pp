@@ -3,146 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>リモバト DUEL ARENA</title>
+<title>リモバト リモートデュエル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&family=Orbitron:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800;900&family=Orbitron:wght@700;900&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg:#05070f; --panel:rgba(12,16,32,.82); --line:rgba(255,210,120,.25);
-  --text:#f3f5ff; --sub:#9aa6c8;
-  --gold1:#fff3b0; --gold2:#f5b82e; --gold3:#a8650c;
-  --fire:#ff3b2f; --water:#1fa2ff; --nature:#2ed46b; --light:#ffe14d; --dark:#9b4dff;
-  --turn:#ff3b2f;
+  --bg:#07040a; --panel:rgba(16,8,14,.86); --line:rgba(255,190,60,.35);
+  --text:#fff6ea; --sub:#c7a98f;
+  --gold1:#fff6b8; --gold2:#ffbf1f; --gold3:#b35a00;
+  --fire:#ff2a12; --water:#1f8bff; --nature:#1ec95a; --light:#ffe03a; --dark:#8a3dff;
+  --turn:#ff2a12;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;color:var(--text);font-family:"M PLUS 1p","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);overflow-x:hidden}
-/* 背景：炎と水のぶつかり合い＋六角形の模様 */
-body::before{content:"";position:fixed;inset:0;z-index:-2;
+/* 背景：赤い炎のデュエル空間 */
+body::before{content:"";position:fixed;inset:0;z-index:-3;
   background:
-    radial-gradient(ellipse 60% 50% at 0% 100%, rgba(255,59,47,.35), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(31,162,255,.35), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(155,77,255,.15), transparent 70%),
-    linear-gradient(160deg,#070a18,#0b0614 60%,#05070f)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.12;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v17M28 64L0 80v17' fill='none' stroke='%23f5b82e' stroke-width='1'/%3E%3C/svg%3E")}
-.spark{position:fixed;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold2);z-index:-1;animation:rise linear infinite;pointer-events:none}
-@keyframes rise{to{transform:translateY(-110vh) translateX(40px);opacity:0}}
+    radial-gradient(ellipse 70% 45% at 50% 115%, rgba(255,70,0,.55), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(200,0,30,.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(120,0,200,.25), transparent 70%),
+    linear-gradient(180deg,#12040a,#07040a 55%,#160402)}
+body::after{content:"";position:fixed;inset:0;z-index:-2;opacity:.18;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 120%, rgba(255,140,0,.0) 0deg 4deg, rgba(255,140,0,.5) 4deg 5deg)}
+.spark{position:fixed;bottom:-10px;width:5px;height:5px;border-radius:50%;z-index:-1;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-110vh) translateX(60px);opacity:0}}
+
+/* マンガ風の太い文字 */
+.manga{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:1px;
+  background:linear-gradient(180deg,#fff 0%,#fff36b 30%,#ffb400 55%,#ff4a00 80%,#c40000 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.5px #1a0000;paint-order:stroke fill;filter:drop-shadow(3px 3px 0 #000)}
 
 button,input,select{font-family:inherit;font-size:14px}
-button{cursor:pointer;border:1px solid var(--line);border-radius:6px;background:linear-gradient(180deg,#1b2340,#0e1328);color:var(--text);min-height:42px;padding:0 12px;font-weight:800;letter-spacing:.5px;transition:transform .08s,box-shadow .2s}
-button:hover{box-shadow:0 0 14px rgba(245,184,46,.45);border-color:var(--gold2)}
-button:active{transform:scale(.96)}
-.gold{background:linear-gradient(180deg,var(--gold1),var(--gold2) 45%,var(--gold3));color:#2a1400;border:1px solid #ffe9a0;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-.red{background:linear-gradient(180deg,#ff6a4d,#c41a12);border-color:#ff9a80}
-.danger{background:linear-gradient(180deg,#5a0f16,#2a0509);border-color:#a3303c;color:#ffd6da}
-input,select{height:44px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.5);color:var(--text);padding:0 12px}
+button{cursor:pointer;border:2px solid #000;border-radius:4px;background:linear-gradient(180deg,#3a1a22,#1a0a10);color:var(--text);min-height:42px;padding:0 10px;font-weight:900;letter-spacing:.5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000;transition:transform .06s,filter .2s}
+button:hover{filter:brightness(1.3)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+button:disabled{opacity:.35;cursor:not-allowed}
+.gold{background:linear-gradient(180deg,var(--gold1),var(--gold2) 45%,var(--gold3));color:#2a0e00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.red{background:linear-gradient(180deg,#ff6a3d,#d40f00 60%,#7a0000);color:#fff;text-shadow:0 2px 0 #000}
+.blue{background:linear-gradient(180deg,#5ab6ff,#0d5ed6 60%,#062a6e);color:#fff;text-shadow:0 2px 0 #000}
+.purple{background:linear-gradient(180deg,#c08bff,#6a1fd6 60%,#2a0a5e);color:#fff;text-shadow:0 2px 0 #000}
+.danger{background:linear-gradient(180deg,#4a0a12,#200308);color:#ffc9cf}
+input,select{height:44px;border-radius:4px;border:2px solid #000;background:rgba(0,0,0,.6);color:var(--text);padding:0 12px;box-shadow:inset 0 0 0 1px var(--line)}
 input:focus,select:focus{outline:2px solid var(--gold2)}
 
 /* 金ぶちのパネル */
-.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:12px 14px;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-  backdrop-filter:blur(6px)}
-.panel::before{content:"";position:absolute;inset:0;pointer-events:none;border-top:2px solid var(--gold2);border-image:linear-gradient(90deg,transparent,var(--gold2),transparent) 1}
-.panel h2{margin:0 0 10px;font-family:"Dela Gothic One",sans-serif;font-size:14px;font-weight:400;letter-spacing:2px;
-  background:linear-gradient(180deg,var(--gold1),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{position:relative;background:var(--panel);border:2px solid #000;box-shadow:inset 0 0 0 1px var(--line),0 0 18px rgba(255,60,0,.15);padding:10px 12px;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.panel h2{margin:0 0 8px;font-size:16px}
 
-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px;
-  background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,.2));border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:12px}
-.logo svg{filter:drop-shadow(0 0 8px rgba(245,184,46,.7))}
-.title{font-family:"Dela Gothic One",sans-serif;font-size:24px;letter-spacing:2px;line-height:1;
-  background:linear-gradient(180deg,#fff,var(--gold1) 30%,var(--gold2) 60%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 0 #3a1a00) drop-shadow(0 0 10px rgba(255,120,30,.5))}
-.title small{display:block;font-family:"Orbitron",sans-serif;font-size:10px;letter-spacing:6px;margin-top:3px}
-#roomLabel{font-family:"Orbitron",sans-serif;font-size:13px;color:var(--sub);letter-spacing:2px}
-#status{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;
+  background:linear-gradient(180deg,#000,rgba(40,0,0,.6));border-bottom:2px solid var(--gold2);box-shadow:0 2px 20px rgba(255,80,0,.4)}
+.logo{display:flex;align-items:center;gap:10px}
+.title{font-size:26px;line-height:1}
+.title small{display:block;font-family:"Orbitron",sans-serif;font-size:9px;letter-spacing:5px;margin-top:4px;-webkit-text-stroke:0;color:var(--gold2);background:none;filter:none}
+#roomLabel{font-family:"Orbitron",sans-serif;font-size:12px;color:var(--sub);letter-spacing:2px}
+#status{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
 #status b{width:10px;height:10px;border-radius:50%;background:#64748b;display:inline-block}
 #status.on{color:var(--nature)} #status.on b{background:var(--nature);box-shadow:0 0 10px var(--nature)}
-#turnPill{font-family:"Dela Gothic One",sans-serif;padding:6px 16px;border-radius:4px;font-size:15px;letter-spacing:1px;
-  background:linear-gradient(90deg,transparent,var(--turn),transparent);text-shadow:0 0 8px rgba(0,0,0,.8)}
 
-.wrap{display:flex;gap:14px;padding:14px;height:calc(100vh - 62px)}
-.left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
-.right{width:340px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+/* フェイズのバー */
+.phases{display:flex;align-items:center;gap:2px}
+.phases .turnno{font-family:"Orbitron",sans-serif;font-weight:900;font-size:13px;margin-right:8px;color:var(--gold1);white-space:nowrap}
+.ph{font-family:"Dela Gothic One",sans-serif;font-size:12px;padding:6px 12px;background:#1a0a10;color:#7a5a50;border:1px solid #000;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
+.ph.on{background:linear-gradient(180deg,#ffef7a,#ff9a00 60%,#d43a00);color:#2a0800;box-shadow:0 0 16px #ff8a00}
+.ph.done{color:#c7a98f}
+.who{font-family:"Dela Gothic One",sans-serif;font-size:13px;margin-left:10px;padding:4px 12px;background:var(--turn);border:1px solid #000;white-space:nowrap;text-shadow:0 1px 0 #000}
+
+.wrap{display:flex;gap:12px;padding:12px;height:calc(100vh - 64px)}
+.left{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.right{width:350px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+
+/* シールドの列 */
+.shieldrow{display:flex;align-items:center;gap:8px;height:64px;padding:4px 10px;background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.2));border:1px solid #000;box-shadow:inset 0 0 0 1px var(--line)}
+.shieldrow .lab{font-family:"Dela Gothic One",sans-serif;font-size:11px;width:90px;line-height:1.2;flex:none}
+.shieldrow .lab span{font-family:"Orbitron",sans-serif;font-size:18px;color:var(--gold1);display:block}
+.shields{display:flex;gap:6px;flex:1}
+.sh{width:36px;height:50px;border-radius:4px;border:2px solid #d9a520;position:relative;flex:none;
+  background:radial-gradient(circle at 50% 50%,#ffde6b 0 3px,transparent 4px),repeating-radial-gradient(circle at 50% 50%,#3a0f6e 0 3px,#1b0640 3px 7px);
+  box-shadow:0 0 8px rgba(160,80,255,.6),inset 0 0 0 1px #000;transition:transform .2s}
+.sh.op{border-color:#5aa8ff;background:radial-gradient(circle at 50% 50%,#bfe3ff 0 3px,transparent 4px),repeating-radial-gradient(circle at 50% 50%,#0a2d6e 0 3px,#051640 3px 7px);box-shadow:0 0 8px rgba(60,140,255,.6)}
+.sh.my{cursor:pointer}.sh.my:hover{transform:translateY(-4px) rotate(-3deg)}
+.sh.broken{opacity:.15;border-style:dashed;box-shadow:none;transform:scale(.85)}
+.sh i{position:absolute;bottom:1px;right:3px;font-style:normal;font-family:"Orbitron",sans-serif;font-size:9px;color:#fff}
+.rowbtns{display:flex;gap:6px;margin-left:auto}
+.rowbtns button{min-height:38px;font-size:13px}
 
 /* 相手のバトルゾーン */
-.stage{position:relative;flex:1;overflow:hidden;background:#000;min-height:220px;border-radius:4px;
-  box-shadow:0 0 0 2px var(--turn),0 0 30px -4px var(--turn),inset 0 0 60px rgba(0,0,0,.8);transition:box-shadow .5s}
+.stage{position:relative;flex:1;overflow:hidden;background:#000;min-height:220px;
+  box-shadow:0 0 0 3px #000,0 0 0 5px var(--turn),0 0 34px -2px var(--turn);transition:box-shadow .5s}
 .stage video{width:100%;height:100%;object-fit:contain;transition:transform .25s;transform-origin:center}
-.corner{position:absolute;width:44px;height:44px;border:3px solid var(--gold2);z-index:3;pointer-events:none;filter:drop-shadow(0 0 6px var(--gold2))}
-.c1{top:6px;left:6px;border-right:none;border-bottom:none}.c2{top:6px;right:6px;border-left:none;border-bottom:none}
-.c3{bottom:6px;left:6px;border-right:none;border-top:none}.c4{bottom:6px;right:6px;border-left:none;border-top:none}
-.tag{position:absolute;top:14px;left:56px;z-index:3;font-family:"Dela Gothic One",sans-serif;font-size:14px;padding:4px 14px 4px 10px;
-  background:linear-gradient(90deg,rgba(0,0,0,.85),transparent);border-left:4px solid var(--water)}
-.tag.me{border-left-color:var(--fire);left:10px;top:10px;font-size:12px}
-.stage .tools{position:absolute;top:12px;right:56px;display:flex;gap:6px;z-index:3}
-.stage .tools button{min-height:34px;font-size:12px;background:rgba(0,0,0,.7)}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--sub);text-align:center;line-height:1.8;padding:20px;z-index:2}
-.empty .big{font-family:"Dela Gothic One",sans-serif;font-size:28px;color:var(--text);letter-spacing:3px}
-.empty .code{font-family:"Orbitron",sans-serif;font-size:42px;letter-spacing:10px;color:var(--gold1);text-shadow:0 0 18px var(--gold2)}
-.vs{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);z-index:3;font-family:"Orbitron",sans-serif;font-weight:900;font-size:22px;letter-spacing:4px;padding:2px 26px;
-  background:linear-gradient(90deg,var(--water),var(--dark),var(--fire));clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.zonelabel{position:absolute;top:0;left:0;z-index:3;font-family:"Dela Gothic One",sans-serif;font-size:13px;padding:5px 26px 5px 12px;color:#fff;
+  background:linear-gradient(90deg,#0d5ed6,#062a6e);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);text-shadow:0 1px 0 #000}
+.zonelabel.me{background:linear-gradient(90deg,#d40f00,#7a0000);font-size:11px}
+.stage .tools{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:3}
+.stage .tools button{min-height:32px;font-size:12px;background:rgba(0,0,0,.75)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--sub);text-align:center;line-height:1.8;padding:20px;z-index:2}
+.empty .big{font-size:30px}
+.empty .code{font-family:"Orbitron",sans-serif;font-size:46px;letter-spacing:10px;color:var(--gold1);text-shadow:0 0 18px var(--gold2),3px 3px 0 #000}
 
-.bottom{height:190px;display:flex;gap:12px}
-.mine{position:relative;width:300px;overflow:hidden;background:#000;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+.bottom{height:170px;display:flex;gap:10px}
+.mine{position:relative;width:280px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #000,0 0 0 3px var(--line)}
 .mine video{width:100%;height:100%;object-fit:contain}
-.counters{flex:1;display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr;gap:10px;min-width:0}
-.cnt{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
-.cnt .l{font-family:"Dela Gothic One",sans-serif;font-size:13px;letter-spacing:2px;color:var(--gold1)}
+.counters{flex:1;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;min-width:0}
+.cnt{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
+.cnt .l{font-size:14px}
 .cnt .n{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.cnt .n span{font-family:"Orbitron",sans-serif;font-size:32px;font-weight:900;text-shadow:0 0 12px rgba(255,255,255,.35)}
-.cnt .n small{font-size:12px;color:var(--sub);white-space:nowrap}
-.cnt .b{display:flex;gap:6px}
-.cnt .b button{flex:1;min-height:34px;font-size:18px;padding:0}
-.icons{display:flex;gap:3px;flex-wrap:wrap;min-height:22px}
-.icons svg{transition:transform .3s,opacity .3s}
-.icons .off{opacity:.18;transform:scale(.85)}
+.cnt .n span{font-family:"Orbitron",sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 12px rgba(255,160,0,.6),2px 2px 0 #000}
+.cnt .n small{font-size:11px;color:var(--sub);white-space:nowrap}
+.cnt .b{display:flex;gap:5px}
+.cnt .b button{flex:1;min-height:32px;font-size:18px;padding:0}
+.gems{display:flex;gap:3px;flex-wrap:wrap;min-height:14px}
 .bump{animation:bump .35s}
-@keyframes bump{40%{transform:scale(1.35)}}
+@keyframes bump{40%{transform:scale(1.4)}}
 
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#log{height:200px;overflow:auto;font-size:13px;line-height:1.75;color:#d5dbf0}
-#log div{padding-left:8px;border-left:2px solid transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.callbtn{min-height:46px;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:13px;letter-spacing:0;line-height:1.15}
+#log{height:150px;overflow:auto;font-size:13px;line-height:1.7;color:#f0dccb}
+#log div{padding-left:8px;border-left:3px solid transparent}
 #log .me{border-left-color:var(--fire)} #log .op{border-left-color:var(--water)} #log .sys{color:var(--gold1);border-left-color:var(--gold2)}
-.row{display:flex;gap:8px}.row>*{flex:1}
+.row{display:flex;gap:6px}.row>*{flex:1}
 .hint{font-size:13px;color:var(--sub);line-height:1.7}
-.err{color:#ff8a8a;font-size:14px;min-height:20px}
+.err{color:#ff9a8a;font-size:14px;min-height:20px}
 
-/* 大きい演出 */
+/* 必殺技みたいな大きい演出 */
 #fx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;pointer-events:none;overflow:hidden}
 #fx.show{display:flex}
-#fx .band{position:absolute;left:-10%;right:-10%;height:170px;background:linear-gradient(90deg,transparent,var(--fxc) 20%,var(--fxc) 80%,transparent);
-  transform:skewY(-6deg);opacity:.85;animation:band .9s cubic-bezier(.2,.8,.2,1)}
-#fx .txt{position:relative;font-family:"Dela Gothic One",sans-serif;font-size:min(9vw,96px);letter-spacing:6px;white-space:pre-line;text-align:center;line-height:1.15;
-  background:linear-gradient(180deg,#fff,var(--gold1) 35%,var(--gold2) 65%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 0 #2a1000) drop-shadow(0 0 24px var(--fxc));animation:slam .6s cubic-bezier(.2,1.4,.4,1)}
-#fx .sub{position:absolute;top:calc(50% + 70px);font-family:"Orbitron",sans-serif;letter-spacing:10px;font-size:18px;color:#fff;text-shadow:0 0 10px var(--fxc)}
-@keyframes band{from{transform:skewY(-6deg) translateX(-100%)}to{transform:skewY(-6deg) translateX(0)}}
-@keyframes slam{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
-#fx.out{animation:fadeout .4s forwards}
-@keyframes fadeout{to{opacity:0}}
+#fx .dim{position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.2),rgba(0,0,0,.75))}
+#fx .lines{position:absolute;inset:-60%;
+  background:repeating-conic-gradient(from 0deg,transparent 0deg 3deg,rgba(255,255,255,.55) 3deg 3.6deg,transparent 3.6deg 7deg,rgba(255,255,255,.25) 7deg 7.4deg);
+  -webkit-mask:radial-gradient(circle,transparent 18%,#000 45%);mask:radial-gradient(circle,transparent 18%,#000 45%);animation:spin 6s linear infinite}
+#fx svg.burst{position:absolute;width:min(110vw,1100px);height:auto;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#fx .txt{position:relative;font-size:min(10vw,110px);white-space:pre-line;text-align:center;line-height:1.1;transform:skew(-10deg) rotate(-5deg);
+  -webkit-text-stroke:5px #000;filter:drop-shadow(6px 6px 0 #000) drop-shadow(0 0 24px var(--fxc));animation:slam .5s cubic-bezier(.2,1.5,.4,1)}
+#fx .sub{position:absolute;top:calc(50% + 90px);font-family:"Dela Gothic One",sans-serif;letter-spacing:4px;font-size:22px;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;transform:rotate(-5deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0)}}
+@keyframes slam{from{transform:skew(-10deg) rotate(-5deg) scale(3.5);opacity:0}to{transform:skew(-10deg) rotate(-5deg) scale(1);opacity:1}}
+#fx.out{animation:fadeout .35s forwards}
+@keyframes fadeout{to{opacity:0;transform:scale(1.1)}}
 .shake{animation:shake .45s}
-@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
-.shard{position:fixed;width:18px;height:26px;z-index:61;pointer-events:none;background:linear-gradient(135deg,#bfe6ff,#1fa2ff);clip-path:polygon(50% 0,100% 40%,70% 100%,0 70%);
-  animation:shard .9s ease-out forwards}
+@keyframes shake{20%{transform:translate(-10px,5px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
+.shard{position:fixed;width:20px;height:28px;z-index:61;pointer-events:none;background:linear-gradient(135deg,#e7d0ff,#6a1fd6);clip-path:polygon(50% 0,100% 40%,70% 100%,0 70%);animation:shard .9s ease-out forwards}
 @keyframes shard{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.flashw{position:fixed;inset:0;background:#fff;z-index:59;pointer-events:none;animation:flashw .25s forwards}
+@keyframes flashw{from{opacity:.8}to{opacity:0}}
 
 /* はじめの画面 */
 #start{position:fixed;inset:0;z-index:40;display:flex;padding:20px;overflow:auto;
-  background:radial-gradient(ellipse 60% 50% at 0% 100%, rgba(255,59,47,.3), transparent 70%),radial-gradient(ellipse 60% 50% at 100% 0%, rgba(31,162,255,.3), transparent 70%),#05070f}
-#start .box{width:min(620px,100%);display:flex;flex-direction:column;gap:12px;margin:auto}
-#preview{max-height:32vh}
-#start .hero{text-align:center;margin-bottom:6px}
-#start .hero .title{font-size:min(12vw,64px)}
-#start .hero .title small{font-size:14px;letter-spacing:12px;margin-top:8px}
+  background:radial-gradient(ellipse 70% 45% at 50% 110%, rgba(255,70,0,.5), transparent 70%),radial-gradient(ellipse 50% 40% at 0% 0%, rgba(200,0,30,.35), transparent 70%),#07040a}
+#start .box{width:min(620px,100%);display:flex;flex-direction:column;gap:10px;margin:auto}
+#start .hero{text-align:center;position:relative;padding:10px 0}
+#start .hero .title{font-size:min(15vw,84px);-webkit-text-stroke:4px #1a0000;transform:skew(-8deg) rotate(-3deg);display:inline-block}
+#start .hero .catch{font-family:"Dela Gothic One",sans-serif;font-size:16px;letter-spacing:6px;color:#fff;margin-top:6px;-webkit-text-stroke:2px #000;paint-order:stroke fill}
 .prevwrap{position:relative}
-#preview{width:100%;aspect-ratio:16/9;background:#000;object-fit:contain;display:block;border-radius:4px}
-.prevwrap .frame{position:absolute;inset:6%;border:3px dashed var(--gold2);pointer-events:none;box-shadow:0 0 20px rgba(245,184,46,.4) inset}
-.civ{display:flex;justify-content:center;gap:10px;margin-top:10px}
-.civ i{width:14px;height:14px;transform:rotate(45deg);box-shadow:0 0 10px currentColor}
-@media (max-width:900px){.wrap{flex-direction:column;height:auto}.right{width:auto}.stage{min-height:60vw}.bottom{height:auto;flex-direction:column}.mine{width:100%;height:200px}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#preview{width:100%;aspect-ratio:16/9;max-height:30vh;background:#000;object-fit:contain;display:block}
+.prevwrap .frame{position:absolute;inset:6%;border:3px dashed var(--gold2);pointer-events:none;box-shadow:0 0 20px rgba(255,190,30,.4) inset}
+.civ{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.civ span{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:"Dela Gothic One",sans-serif;font-size:11px}
+.civ i{width:16px;height:16px;transform:rotate(45deg);border:2px solid #000;box-shadow:0 0 10px currentColor}
+@media (max-width:900px){.wrap{flex-direction:column;height:auto}.right{width:auto}.stage{min-height:60vw}.bottom{height:auto;flex-direction:column}.mine{width:100%;height:200px}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phases .ph{padding:5px 6px;font-size:10px} header{height:auto;flex-wrap:wrap;padding:8px} .wrap{height:auto}}
 </style>
 </head>
 <body>
@@ -151,28 +176,31 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 <div id="start">
   <div class="box">
     <div class="hero">
-      <div class="title">リモバト<small>DUEL ARENA</small></div>
+      <div class="title manga">リモバト</div>
+      <div class="catch">リモートでデュエルしようぜ！</div>
       <div class="civ" aria-hidden="true">
-        <i style="background:var(--light);color:var(--light)"></i><i style="background:var(--water);color:var(--water)"></i>
-        <i style="background:var(--dark);color:var(--dark)"></i><i style="background:var(--fire);color:var(--fire)"></i>
-        <i style="background:var(--nature);color:var(--nature)"></i>
+        <span><i style="background:var(--light);color:var(--light)"></i>光</span>
+        <span><i style="background:var(--water);color:var(--water)"></i>水</span>
+        <span><i style="background:var(--dark);color:var(--dark)"></i>闇</span>
+        <span><i style="background:var(--fire);color:var(--fire)"></i>火</span>
+        <span><i style="background:var(--nature);color:var(--nature)"></i>自然</span>
       </div>
     </div>
     <div class="panel">
-      <h2>カメラの位置をあわせよう</h2>
+      <h2 class="manga">デュエルスペースをうつそう</h2>
       <div class="prevwrap"><video id="preview" autoplay playsinline muted></video><div class="frame"></div></div>
-      <div class="hint" style="margin-top:8px">金色の枠の中に、マット全体が入るようにカメラを置いてね。相手から見て逆さまにならない向きにしてね。</div>
+      <div class="hint" style="margin-top:6px">金色の枠の中に、バトルゾーン・シールド・マナゾーンが全部入るようにカメラを置いてね。</div>
     </div>
-    <div class="panel" style="display:flex;flex-direction:column;gap:8px">
+    <div class="panel" style="display:flex;flex-direction:column;gap:6px">
       <label for="camSel" class="hint">つかうカメラ</label>
       <select id="camSel"></select>
       <label for="nameIn" class="hint">デュエリスト名</label>
       <input id="nameIn" placeholder="名前" value="mimu29">
     </div>
-    <button id="btnCreate" class="gold" style="min-height:56px;font-size:18px;font-family:'Dela Gothic One',sans-serif;font-weight:400;letter-spacing:3px">へやを作る</button>
+    <button id="btnCreate" class="red callbtn" style="min-height:60px;font-size:22px;letter-spacing:3px">へやを作る</button>
     <div class="row">
-      <input id="codeIn" placeholder="へやのコード（例：A7K392）" maxlength="6" aria-label="へやのコード" style="text-transform:uppercase;letter-spacing:3px;font-weight:800">
-      <button id="btnJoin" class="red" style="flex:0 0 120px;font-family:'Dela Gothic One',sans-serif;font-weight:400;letter-spacing:2px">入る</button>
+      <input id="codeIn" placeholder="へやのコード（例：A7K392）" maxlength="6" aria-label="へやのコード" style="text-transform:uppercase;letter-spacing:3px;font-weight:900">
+      <button id="btnJoin" class="blue callbtn" style="flex:0 0 130px;font-size:18px">入る</button>
     </div>
     <div id="startErr" class="err"></div>
   </div>
@@ -180,38 +208,47 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 
 <header>
   <div class="logo">
-    <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#f5b82e"/><stop offset="1" stop-color="#a8650c"/></linearGradient></defs><path d="M17 1l15 7v12c0 9-7 15-15 17C9 35 2 29 2 20V8z" fill="url(#g)" stroke="#3a1a00" stroke-width="1.5"/><path d="M17 8l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7z" fill="#c41a12"/></svg>
-    <div class="title" style="font-size:22px">リモバト<small>DUEL ARENA</small></div>
+    <div class="title manga">リモバト<small>REMOTE DUEL</small></div>
     <span id="roomLabel"></span>
   </div>
-  <div style="display:flex;gap:12px;align-items:center">
-    <span id="turnPill">TURN 1</span>
-    <button id="btnCopy" style="min-height:34px;font-size:12px">コードをコピー</button>
-    <button id="btnSound" style="min-height:34px;font-size:12px">効果音 ON</button>
+  <div class="phases" id="phases"></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="btnCopy" style="min-height:32px;font-size:12px">コードをコピー</button>
+    <button id="btnSound" style="min-height:32px;font-size:12px">効果音 ON</button>
     <div id="status"><b></b><span id="statusText">準備中</span></div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="left">
+    <div class="shieldrow" id="opShieldRow">
+      <div class="lab manga" id="opShieldLab">あいての<br>シールド<span id="opShieldNum">5</span></div>
+      <div class="shields" id="opShields"></div>
+    </div>
     <div class="stage" id="opStage">
-      <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-      <div class="tag" id="opTag">RIVAL</div>
+      <div class="zonelabel" id="opTag">あいてのバトルゾーン</div>
       <div class="tools">
         <button id="btnRotate">180°回転</button>
         <button id="btnZoomOff">ズーム解除</button>
       </div>
       <video id="opVideo" autoplay playsinline></video>
       <div class="empty" id="opEmpty">
-        <div class="big">対戦相手を待っています</div>
+        <div class="big manga">対戦相手を待っています</div>
         <div class="code" id="bigCode">------</div>
         <div>このコードを相手に教えてね</div>
       </div>
-      <div class="vs">VS</div>
+    </div>
+    <div class="shieldrow" id="myShieldRow">
+      <div class="lab manga">じぶんの<br>シールド<span id="myShieldNum">5</span></div>
+      <div class="shields" id="myShields"></div>
+      <div class="rowbtns">
+        <button id="btnBreak1" class="purple">ブレイクされた</button>
+        <button id="btnAddShield">＋1</button>
+      </div>
     </div>
     <div class="bottom">
       <div class="mine">
-        <div class="tag me" id="myTag">YOU</div>
+        <div class="zonelabel me" id="myTag">じぶん</div>
         <video id="myVideo" autoplay playsinline muted></video>
       </div>
       <div class="counters" id="counters"></div>
@@ -220,29 +257,44 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
 
   <aside class="right">
     <div class="panel">
-      <h2>ターン</h2>
+      <h2 class="manga">ターン</h2>
       <div class="row">
-        <button id="btnTurn" class="gold" style="min-height:52px;font-size:16px;font-family:'Dela Gothic One',sans-serif;font-weight:400;letter-spacing:2px">ターン終了</button>
+        <button id="btnNext" class="red callbtn" style="min-height:52px;font-size:17px">次のフェイズへ</button>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button id="btnFirst">先攻・後攻を決める</button>
+      <div class="row" style="margin-top:6px">
+        <button id="btnCharge" class="callbtn" style="font-size:13px">マナチャージ</button>
+        <button id="btnEnd" class="gold callbtn" style="font-size:13px">ターンエンド</button>
       </div>
     </div>
     <div class="panel">
-      <h2>フェアプレイ</h2>
+      <h2 class="manga">宣言</h2>
+      <div class="grid3">
+        <button class="callbtn red" data-call="attack">アタック！</button>
+        <button class="callbtn purple" data-call="break">ブレイク！</button>
+        <button class="callbtn purple" data-call="wbreak">W・<br>ブレイク！</button>
+        <button class="callbtn gold" data-call="trigger">S・<br>トリガー！</button>
+        <button class="callbtn blue" data-call="block">ブロック！</button>
+        <button class="callbtn red" data-call="direct">ダイレクト<br>アタック！</button>
+        <button class="callbtn" data-call="summon">召喚！</button>
+        <button class="callbtn" data-call="spell">呪文！</button>
+        <button class="callbtn red" data-call="todome">とどめだ！</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 class="manga">フェアプレイ</h2>
       <div class="grid2">
+        <button id="btnFirst" class="gold">デュエマ開始<br>（先攻を決める）</button>
         <button id="btnDice">サイコロ</button>
-        <button id="btnStop" class="red">ストップ！</button>
         <button id="btnShuffle">シャッフルするよ</button>
-        <button id="btnTrigger">S・トリガー！</button>
+        <button id="btnStop" class="red">ストップ！</button>
       </div>
     </div>
     <div class="panel" style="flex:1">
-      <h2>デュエルログ</h2>
+      <h2 class="manga">デュエルログ</h2>
       <div id="log"></div>
-      <div class="row" style="margin-top:8px">
+      <div class="row" style="margin-top:6px">
         <input id="chatIn" placeholder="メッセージ" aria-label="メッセージ">
-        <button id="btnSend" style="flex:0 0 70px">送信</button>
+        <button id="btnSend" style="flex:0 0 64px">送信</button>
       </div>
     </div>
     <div class="panel">
@@ -250,97 +302,243 @@ header{height:62px;display:flex;align-items:center;justify-content:space-between
         <button id="btnMic">マイク ON</button>
         <button id="btnCam">カメラ切替</button>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="row" style="margin-top:6px">
         <button id="btnReset">リセット</button>
-        <button id="btnResign" class="danger">投了</button>
+        <button id="btnResign" class="danger">投了する</button>
       </div>
     </div>
   </aside>
 </div>
 
-<div id="fx"><div class="band"></div><div class="txt"></div><div class="sub"></div></div>
+<div id="fx"><div class="dim"></div><div class="lines"></div>
+  <svg class="burst" viewBox="-100 -60 200 120" aria-hidden="true"><polygon id="burstPoly" points=""/></svg>
+  <div class="txt manga"></div><div class="sub"></div></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const PREFIX = 'rimobato-dm-';
 let peer = null, conn = null, call = null, localStream = null;
 let myName = 'じぶん', opName = 'あいて', roomCode = '';
-let rotated = false, micOn = true, soundOn = true, turn = 1, myTurn = null;
-const LABELS = { shield: 'シールド', mana: 'マナ', hand: '手札', deck: '山札' };
-const START = { shield: 5, mana: 0, hand: 5, deck: 30 };
+let rotated = false, micOn = true, soundOn = true;
+let turn = 1, myTurn = null, phase = 0, iWentFirst = null;
+const PHASES = ['ターン開始', 'ドロー', 'マナチャージ', 'メイン', 'アタック', 'ターンエンド'];
+const LABELS = { hand: '手札', mana: 'マナ', deck: '山札', grave: '墓地' };
+const START = { shield: 5, hand: 5, mana: 0, deck: 30, grave: 0 };
 let me = { ...START }, op = { ...START };
 
 // ---------- 背景の火の粉 ----------
-for (let i = 0; i < 24; i++) {
+for (let i = 0; i < 30; i++) {
   const s = document.createElement('i'); s.className = 'spark';
   s.style.left = (Math.random() * 100) + 'vw';
-  s.style.animationDuration = (8 + Math.random() * 10) + 's';
-  s.style.animationDelay = (-Math.random() * 18) + 's';
-  const c = ['#f5b82e', '#ff3b2f', '#1fa2ff', '#9b4dff', '#2ed46b'][i % 5];
-  s.style.background = c; s.style.boxShadow = '0 0 8px ' + c;
+  s.style.animationDuration = (6 + Math.random() * 9) + 's';
+  s.style.animationDelay = (-Math.random() * 15) + 's';
+  const c = ['#ffbf1f', '#ff2a12', '#ff7a00', '#ffe03a'][i % 4];
+  s.style.background = c; s.style.boxShadow = '0 0 10px ' + c;
   document.body.appendChild(s);
 }
+// 爆発のギザギザ形を作る
+(function () {
+  const pts = []; const n = 26;
+  for (let i = 0; i < n * 2; i++) {
+    const a = i / (n * 2) * Math.PI * 2, r = i % 2 ? 0.62 + Math.random() * 0.1 : 0.95 + Math.random() * 0.12;
+    pts.push((Math.cos(a) * 95 * r).toFixed(1) + ',' + (Math.sin(a) * 55 * r).toFixed(1));
+  }
+  $('burstPoly').setAttribute('points', pts.join(' '));
+})();
 
 // ---------- 効果音（その場で作る） ----------
 let actx = null;
+function ac() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); return actx; }
 function tone(freq, dur, type = 'sawtooth', vol = .12, slide = 0, delay = 0) {
-  if (!soundOn) return;
-  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-  const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  if (!soundOn) return; const a = ac();
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
 }
-function noise(dur, vol = .25) {
-  if (!soundOn) return;
-  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-  const b = actx.createBuffer(1, actx.sampleRate * dur, actx.sampleRate), d = b.getChannelData(0);
+function noise(dur, vol = .25, delay = 0) {
+  if (!soundOn) return; const a = ac();
+  const b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol;
-  s.buffer = b; s.connect(g).connect(actx.destination); s.start();
+  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = vol;
+  s.buffer = b; s.connect(g).connect(a.destination); s.start(a.currentTime + delay);
 }
 const SFX = {
-  start() { tone(220, .5, 'sawtooth', .12, 440); tone(330, .6, 'square', .06, 660, .1); tone(880, .8, 'triangle', .1, 0, .35); },
-  turn() { tone(520, .15, 'square', .08); tone(780, .3, 'square', .08, 0, .12); },
-  break() { noise(.5, .35); tone(180, .4, 'sawtooth', .15, -120); },
+  start() { noise(.6, .2); tone(110, .8, 'sawtooth', .15, 330); tone(220, .9, 'square', .07, 660, .15); [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'square', .07, 0, .5 + i * .1)); },
+  turn() { tone(392, .12, 'square', .09); tone(523, .12, 'square', .09, 0, .1); tone(784, .35, 'square', .09, 0, .2); },
+  phase() { tone(880, .06, 'square', .05); },
+  draw() { noise(.12, .12); tone(1200, .1, 'triangle', .06, 400); },
+  charge() { tone(300, .25, 'triangle', .12, 600); },
+  break() { noise(.6, .4); tone(160, .5, 'sawtooth', .18, -110); tone(2400, .2, 'square', .03, -1500, .05); },
+  attack() { noise(.3, .25); tone(200, .35, 'sawtooth', .14, 600); },
   dice() { for (let i = 0; i < 8; i++) tone(300 + Math.random() * 500, .05, 'square', .05, 0, i * .06); },
   stop() { tone(900, .12, 'square', .12); tone(900, .25, 'square', .12, 0, .16); },
-  trigger() { tone(400, .6, 'sawtooth', .12, 1200); noise(.3, .15); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, 'triangle', .12, 0, i * .15)); },
-  click() { tone(660, .05, 'square', .04); }
+  trigger() { tone(400, .6, 'sawtooth', .12, 1400); noise(.3, .15); tone(1600, .4, 'triangle', .08, 0, .3); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .6, 'triangle', .13, 0, i * .14)); noise(.8, .15, .7); },
+  click() { tone(660, .04, 'square', .04); }
 };
 
 // ---------- 大きい演出 ----------
 let fxTimer;
-function fx(text, color = '#ff3b2f', sub = '', ms = 1600) {
+function fx(text, color = '#ff2a12', sub = '', ms = 1500) {
   const el = $('fx'); el.style.setProperty('--fxc', color);
+  $('burstPoly').setAttribute('fill', color); $('burstPoly').setAttribute('stroke', '#000'); $('burstPoly').setAttribute('stroke-width', '3');
   el.classList.remove('show', 'out'); void el.offsetWidth;
   el.querySelector('.txt').textContent = text; el.querySelector('.sub').textContent = sub;
-  el.querySelector('.band').style.animation = 'none'; void el.offsetWidth; el.querySelector('.band').style.animation = '';
-  el.querySelector('.txt').style.animation = 'none'; void el.offsetWidth; el.querySelector('.txt').style.animation = '';
+  ['.txt', 'svg.burst'].forEach(q => { const n = el.querySelector(q); n.style.animation = 'none'; void n.getBoundingClientRect(); n.style.animation = ''; });
   el.classList.add('show');
+  const f = document.createElement('div'); f.className = 'flashw'; document.body.appendChild(f); setTimeout(() => f.remove(), 300);
   clearTimeout(fxTimer);
-  fxTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.classList.remove('show', 'out'), 400); }, ms);
+  fxTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.classList.remove('show', 'out'), 350); }, ms);
 }
 function shake(id) { const e = $(id); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
-function shatter(target) {
-  const r = $(target).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  for (let i = 0; i < 18; i++) {
+function shatter(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 20; i++) {
     const s = document.createElement('i'); s.className = 'shard';
     s.style.left = cx + 'px'; s.style.top = cy + 'px';
-    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 280;
     s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
     s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
     document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
   }
 }
-function setTurnColor() {
-  const c = myTurn === null ? '#f5b82e' : (myTurn ? '#ff3b2f' : '#1fa2ff');
+
+// ---------- フェイズ・ターン ----------
+function renderPhases() {
+  const box = $('phases'); box.innerHTML = '';
+  const t = document.createElement('span'); t.className = 'turnno'; t.textContent = 'TURN ' + turn; box.appendChild(t);
+  PHASES.forEach((p, i) => {
+    const s = document.createElement('span'); s.className = 'ph' + (myTurn !== null && i === phase ? ' on' : (myTurn !== null && i < phase ? ' done' : ''));
+    s.textContent = p; box.appendChild(s);
+  });
+  const w = document.createElement('span'); w.className = 'who';
+  w.textContent = myTurn === null ? 'デュエマ開始を押してね' : (myTurn ? myName + ' のターン' : opName + ' のターン');
+  box.appendChild(w);
+  const c = myTurn === null ? '#ffbf1f' : (myTurn ? '#ff2a12' : '#1f8bff');
   document.documentElement.style.setProperty('--turn', c);
-  $('turnPill').textContent = 'TURN ' + turn + (myTurn === null ? '' : (myTurn ? '　あなたの番' : '　あいての番'));
-  $('btnTurn').disabled = myTurn === false; $('btnTurn').style.opacity = myTurn === false ? .4 : 1;
+  const mine = myTurn === true;
+  $('btnNext').disabled = !mine; $('btnEnd').disabled = !mine; $('btnCharge').disabled = !mine;
 }
+function setPhase(i, announce = true) {
+  phase = i; renderPhases(); send({ t: 'phase', i, turn });
+  if (!announce) return;
+  SFX.phase(); addLog('me', myName + '：' + PHASES[i]);
+}
+// 自分のターンが来たとき
+function startMyTurn() {
+  myTurn = true; phase = 0; renderPhases(); SFX.turn();
+  fx('あなたのターン！', '#ff2a12', 'TURN ' + turn, 1300);
+  addLog('sys', 'ターン ' + turn + '：' + myName + ' のターン');
+  // 先攻の1ターン目はドローしない
+  const skipDraw = turn === 1 && iWentFirst;
+  setTimeout(() => {
+    setPhase(1, false);
+    if (skipDraw) { addLog('sys', '先攻1ターン目はドローなし'); setPhase(2, false); return; }
+    if (me.deck > 0) {
+      me.deck--; me.hand++; renderCounters(); bump('hand'); send({ t: 'counters', v: me }); SFX.draw();
+      fx('ドロー！', '#ffbf1f', '山札から1まい', 900); addLog('me', myName + '：ドロー');
+    } else { fx('山札切れ…', '#555', 'ドローできない', 1800); addLog('sys', '山札がありません'); }
+    setTimeout(() => setPhase(2, false), 950);
+  }, 1350);
+}
+$('btnNext').onclick = () => {
+  if (!myTurn) return;
+  if (phase >= PHASES.length - 1 || phase === 4) { endTurn(); return; }
+  setPhase(phase + 1);
+  if (phase === 4) { SFX.attack(); fx('アタック\nフェイズ！', '#ff2a12', '', 1000); }
+};
+$('btnCharge').onclick = () => {
+  if (!myTurn) return;
+  if (me.hand <= 0) { addLog('sys', '手札がありません'); return; }
+  me.hand--; me.mana++; renderCounters(); bump('mana'); send({ t: 'counters', v: me }); SFX.charge();
+  fx('マナチャージ！', '#1ec95a', '手札 → マナゾーン', 900); addLog('me', myName + '：マナチャージ');
+  send({ t: 'call', k: 'charge' });
+  if (phase < 3) setPhase(3, false);
+};
+function endTurn() {
+  if (!myTurn) return;
+  phase = 5; renderPhases(); turn++; myTurn = false; SFX.phase();
+  fx('ターンエンド', '#1f8bff', opName + ' のターンへ', 900);
+  addLog('me', myName + '：ターンエンド'); send({ t: 'turn', turn });
+  setTimeout(() => { phase = 0; renderPhases(); }, 900);
+}
+$('btnEnd').onclick = endTurn;
+
+// ---------- シールド ----------
+function renderShields() {
+  const mk = (box, n, mine) => {
+    box.innerHTML = ''; const total = Math.max(5, n);
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement(mine ? 'button' : 'div');
+      d.className = 'sh' + (mine ? ' my' : ' op') + (i < n ? '' : ' broken');
+      d.innerHTML = '<i>' + (i + 1) + '</i>';
+      if (mine) {
+        d.setAttribute('aria-label', 'シールド' + (i + 1)); d.style.padding = '0'; d.style.minHeight = '0';
+        if (i < n) d.onclick = () => breakMine(d);
+      }
+      box.appendChild(d);
+    }
+  };
+  mk($('opShields'), op.shield, false); mk($('myShields'), me.shield, true);
+  $('opShieldNum').textContent = op.shield; $('myShieldNum').textContent = me.shield;
+}
+function breakMine(el) {
+  if (me.shield <= 0) return;
+  me.shield--; shatter(el || $('myShields')); renderAll(); send({ t: 'counters', v: me });
+  SFX.break(); shake('myShieldRow');
+  fx('ブレイク！', '#8a3dff', myName + ' のシールド', 1100);
+  addLog('sys', myName + ' のシールドがブレイクされた！（残り ' + me.shield + '）');
+  if (me.shield === 0) setTimeout(() => fx('シールド\nゼロ！', '#c40000', 'ピンチ！', 1500), 1200);
+}
+$('btnBreak1').onclick = () => { const live = $('myShields').querySelectorAll('.sh:not(.broken)'); breakMine(live[live.length - 1]); };
+$('btnAddShield').onclick = () => { me.shield++; renderAll(); send({ t: 'counters', v: me }); SFX.click(); addLog('me', myName + '：シールドを1まい追加'); };
+
+// ---------- カウンター ----------
+function gems(n) {
+  const cols = ['#ff2a12', '#1f8bff', '#1ec95a', '#ffe03a', '#8a3dff']; let h = '';
+  for (let i = 0; i < Math.min(n, 14); i++) h += '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l6 6-6 6-6-6z" fill="' + cols[i % 5] + '" stroke="#000"/></svg>';
+  return h;
+}
+function renderCounters() {
+  const box = $('counters'); box.innerHTML = '';
+  Object.keys(LABELS).forEach(k => {
+    const div = document.createElement('div'); div.className = 'cnt panel';
+    div.innerHTML = '<div class="l manga">' + LABELS[k] + (k === 'mana' ? 'ゾーン' : '') + '</div>' +
+      (k === 'mana' ? '<div class="gems">' + gems(me.mana) + '</div>' : '') +
+      '<div class="n"><span id="num-' + k + '">' + me[k] + '</span><small>あいて ' + (op[k] ?? '-') + '</small></div>' +
+      '<div class="b"><button aria-label="' + LABELS[k] + 'をへらす">−</button><button aria-label="' + LABELS[k] + 'をふやす">＋</button></div>';
+    const [minus, plus] = div.querySelectorAll('button');
+    minus.onclick = () => { if (me[k] === 0) return; me[k]--; renderCounters(); bump(k); send({ t: 'counters', v: me }); SFX.click(); };
+    plus.onclick = () => { me[k]++; renderCounters(); bump(k); send({ t: 'counters', v: me }); SFX.click(); };
+    box.appendChild(div);
+  });
+}
+function renderAll() { renderCounters(); renderShields(); }
+function bump(k) { const e = $('num-' + k); if (e) e.classList.add('bump'); }
+
+// ---------- 宣言ボタン ----------
+const CALLS = {
+  attack: ['アタック！', '#ff2a12', 'attack'],
+  break: ['ブレイク！', '#8a3dff', 'break'],
+  wbreak: ['W・ブレイク！', '#8a3dff', 'break'],
+  trigger: ['S・トリガー\n発動！', '#ffbf1f', 'trigger'],
+  block: ['ブロック！', '#1f8bff', 'attack'],
+  direct: ['ダイレクト\nアタック！', '#c40000', 'attack'],
+  summon: ['召喚！', '#1ec95a', 'trigger'],
+  spell: ['呪文\n詠唱！', '#1f8bff', 'trigger'],
+  todome: ['とどめだ！', '#c40000', 'attack'],
+  charge: ['マナチャージ！', '#1ec95a', 'charge']
+};
+function showCall(k, who) {
+  const c = CALLS[k]; if (!c) return;
+  SFX[c[2]](); fx(c[0], c[1], who, 1300);
+  if (k === 'direct' || k === 'todome' || k === 'wbreak') shake('opStage');
+}
+document.querySelectorAll('[data-call]').forEach(b => {
+  b.onclick = () => { const k = b.dataset.call; showCall(k, myName); addLog('me', myName + '：' + CALLS[k][0].replace('\n', '')); send({ t: 'call', k }); };
+});
 
 // ---------- カメラ ----------
 async function listCams() {
@@ -383,7 +581,7 @@ function enterGame() {
   myName = $('nameIn').value.trim() || 'じぶん';
   $('start').style.display = 'none';
   $('roomLabel').textContent = 'ROOM ' + roomCode; $('bigCode').textContent = roomCode;
-  $('myTag').textContent = myName; renderCounters(); setTurnColor();
+  $('myTag').textContent = myName; renderAll(); renderPhases();
 }
 function setStatus(text, on) { $('statusText').textContent = text; $('status').classList.toggle('on', !!on); }
 function canStart() {
@@ -422,9 +620,7 @@ $('btnCreate').onclick = () => {
   if (!canStart()) return;
   if (peerReady) startCreate(); else { wantCreate = true; $('startErr').textContent = '準備中…すぐにへやができます'; }
 };
-function joinFail(msg) {
-  $('start').style.display = 'flex'; $('startErr').textContent = msg; setStatus('つながっていません', false);
-}
+function joinFail(msg) { $('start').style.display = 'flex'; $('startErr').textContent = msg; setStatus('つながっていません', false); }
 function doJoin() {
   const c = peer.call(PREFIX + roomCode, localStream); setupCall(c);
   setupConn(peer.connect(PREFIX + roomCode, { reliable: true }));
@@ -470,91 +666,57 @@ let greeted = false;
 function onData(m) {
   switch (m.t) {
     case 'hello':
-      opName = m.name || 'あいて'; $('opTag').textContent = opName; addLog('sys', opName + ' さんが入りました');
-      if (!greeted) { greeted = true; SFX.start(); fx('デュエル開始！', '#9b4dff', myName + '  VS  ' + opName, 2200); }
+      opName = m.name || 'あいて'; $('opTag').textContent = opName + ' のバトルゾーン'; addLog('sys', opName + ' さんが入りました'); renderPhases();
+      if (!greeted) { greeted = true; SFX.start(); fx('デュエリスト\n入場！', '#ff7a00', myName + '  VS  ' + opName, 2000); }
       break;
     case 'counters': {
-      const before = op.shield; op = m.v; renderCounters();
-      if (op.shield < before) breakFx('opStage', opName + ' のシールド');
+      const before = op.shield; op = m.v; renderAll();
+      if (op.shield < before) {
+        const live = $('opShields').querySelectorAll('.sh'); shatter(live[op.shield] || $('opShields'));
+        SFX.break(); shake('opShieldRow'); fx('ブレイク！', '#1f8bff', opName + ' のシールド', 1100);
+        addLog('sys', opName + ' のシールドをブレイク！（残り ' + op.shield + '）');
+      }
       break;
     }
+    case 'phase': if (myTurn === false) { phase = m.i; renderPhases(); } break;
+    case 'call': showCall(m.k, opName); addLog('op', opName + '：' + CALLS[m.k][0].replace('\n', '')); break;
     case 'chat': addLog('op', opName + '：' + m.text); break;
     case 'dice': rollFx(m.n, opName); addLog('op', opName + ' のサイコロ：' + m.n); break;
     case 'first': decideFirst(m.first === 'receiver'); break;
-    case 'stop': SFX.stop(); fx('ストップ！', '#ff3b2f', opName); addLog('op', opName + '：ストップ！'); break;
-    case 'shuffle': addLog('op', opName + '：シャッフルします。いいところで「ストップ！」を押してね'); fx('シャッフル中', '#1fa2ff', 'いいところでストップを押してね', 1300); break;
-    case 'trigger': SFX.trigger(); fx('S・トリガー！', '#ffe14d', opName); addLog('op', opName + '：S・トリガー！'); break;
-    case 'turn':
-      turn = m.turn; myTurn = true; setTurnColor(); SFX.turn();
-      fx('あなたのターン', '#ff3b2f', 'TURN ' + turn); addLog('sys', 'ターン ' + turn + '：' + myName + ' の番');
-      break;
-    case 'resign': SFX.win(); fx('勝利！', '#f5b82e', 'WINNER  ' + myName, 3000); addLog('sys', opName + ' が投了しました'); break;
-    case 'reset': doReset(); break;
+    case 'stop': SFX.stop(); fx('ストップ！', '#ff2a12', opName); addLog('op', opName + '：ストップ！'); break;
+    case 'shuffle': addLog('op', opName + '：シャッフルします。いいところで「ストップ！」を押してね'); fx('シャッフル中…', '#1f8bff', 'いいところでストップ！', 1300); break;
+    case 'turn': turn = m.turn; startMyTurn(); break;
+    case 'resign': SFX.win(); fx('勝利！！', '#ffbf1f', 'WINNER  ' + myName, 3200); addLog('sys', opName + ' が投了しました。' + myName + ' の勝ち！'); break;
+    case 'reset': doReset(false); break;
   }
-}
-
-// ---------- カウンター ----------
-function shieldSvg(on, color) {
-  return '<svg class="' + (on ? '' : 'off') + '" width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1l8 4v7c0 6-4 9-8 11C6 21 2 18 2 12V5z" fill="' + color + '" stroke="#fff3b0" stroke-width="1.2"/></svg>';
-}
-function manaSvg(i) {
-  const cols = ['#ff3b2f', '#1fa2ff', '#2ed46b', '#ffe14d', '#9b4dff'];
-  return '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l7 7-7 7-7-7z" fill="' + cols[i % 5] + '"/></svg>';
-}
-function renderCounters() {
-  const box = $('counters'); box.innerHTML = '';
-  Object.keys(LABELS).forEach(k => {
-    const div = document.createElement('div'); div.className = 'cnt panel';
-    let icons = '';
-    if (k === 'shield') { const n = Math.max(5, me.shield); for (let i = 0; i < n; i++) icons += shieldSvg(i < me.shield, '#c41a12'); }
-    if (k === 'mana') { for (let i = 0; i < Math.min(me.mana, 12); i++) icons += manaSvg(i); }
-    div.innerHTML = '<div class="l">' + LABELS[k] + '</div>' +
-      (k === 'shield' || k === 'mana' ? '<div class="icons">' + icons + '</div>' : '') +
-      '<div class="n"><span id="num-' + k + '">' + me[k] + '</span><small>あいて ' + (op[k] ?? '-') + '</small></div>' +
-      '<div class="b"><button aria-label="' + LABELS[k] + 'をへらす">−</button><button aria-label="' + LABELS[k] + 'をふやす">＋</button></div>';
-    const [minus, plus] = div.querySelectorAll('button');
-    minus.onclick = () => {
-      if (me[k] === 0) return; me[k]--; renderCounters(); bump(k); send({ t: 'counters', v: me });
-      if (k === 'shield') breakFx('myVideo', myName + ' のシールド'); else SFX.click();
-    };
-    plus.onclick = () => { me[k]++; renderCounters(); bump(k); send({ t: 'counters', v: me }); SFX.click(); };
-    box.appendChild(div);
-  });
-}
-function bump(k) { const e = $('num-' + k); if (e) { e.classList.add('bump'); } }
-function breakFx(target, who) {
-  SFX.break(); shatter(target); shake(target === 'opStage' ? 'opStage' : 'counters');
-  fx('シールドブレイク！', '#1fa2ff', who, 1300); addLog('sys', who + ' がブレイクされた！');
 }
 
 // ---------- 道具 ----------
 function rollFx(n, who) {
   SFX.dice(); let k = 0;
   const iv = setInterval(() => {
-    fx(String(1 + Math.floor(Math.random() * 6)), '#9b4dff', 'ROLLING…', 400);
-    if (++k > 6) { clearInterval(iv); fx(String(n), '#9b4dff', who + ' のサイコロ', 1600); }
+    fx(String(1 + Math.floor(Math.random() * 6)), '#8a3dff', 'ROLLING…', 400);
+    if (++k > 6) { clearInterval(iv); fx(String(n), '#8a3dff', who + ' のサイコロ', 1600); }
   }, 90);
 }
 $('btnDice').onclick = () => { const n = 1 + Math.floor(Math.random() * 6); rollFx(n, myName); addLog('me', myName + ' のサイコロ：' + n); send({ t: 'dice', n }); };
 function decideFirst(iAmFirst) {
-  myTurn = iAmFirst; turn = 1; setTurnColor(); SFX.start();
+  me = { ...START }; op = { ...START }; turn = 1; iWentFirst = iAmFirst; myTurn = false; phase = 0;
+  renderAll(); renderPhases(); SFX.start();
   const who = iAmFirst ? myName : opName;
-  fx(who + '\nが先攻！', iAmFirst ? '#ff3b2f' : '#1fa2ff', 'TURN 1', 2000);
-  addLog('sys', '先攻は ' + who + ' に決まりました');
+  fx('デュエマ・\nスタート！', '#ff2a12', '先攻は ' + who, 2300);
+  addLog('sys', 'デュエマ・スタート！ 先攻は ' + who + '。シールド5まい・手札5まいで開始');
+  if (iAmFirst) setTimeout(startMyTurn, 2400); else renderPhases();
 }
-$('btnFirst').onclick = () => { const mine = Math.random() < 0.5; send({ t: 'first', first: mine ? 'sender' : 'receiver' }); decideFirst(mine); };
-$('btnStop').onclick = () => { SFX.stop(); fx('ストップ！', '#ff3b2f', myName); addLog('me', myName + '：ストップ！'); send({ t: 'stop' }); };
-$('btnShuffle').onclick = () => { addLog('me', myName + '：シャッフルします'); send({ t: 'shuffle' }); };
-$('btnTrigger').onclick = () => { SFX.trigger(); fx('S・トリガー！', '#ffe14d', myName); addLog('me', myName + '：S・トリガー！'); send({ t: 'trigger' }); };
-$('btnTurn').onclick = () => {
-  if (myTurn === false) return;
-  turn++; myTurn = false; setTurnColor(); SFX.turn();
-  fx('ターン終了', '#1fa2ff', opName + ' の番', 1100);
-  addLog('me', myName + ' がターンを終了しました'); send({ t: 'turn', turn });
+$('btnFirst').onclick = () => {
+  if (myTurn !== null && !confirm('新しくデュエマを始める？（シールドや手札がリセットされます）')) return;
+  const mine = Math.random() < 0.5; send({ t: 'first', first: mine ? 'sender' : 'receiver' }); decideFirst(mine);
 };
-function doReset() { me = { ...START }; op = { ...START }; turn = 1; myTurn = null; renderCounters(); setTurnColor(); addLog('sys', 'リセットしました'); }
-$('btnReset').onclick = () => { if (!confirm('カウンターとターンをリセットする？')) return; doReset(); send({ t: 'reset' }); };
-$('btnResign').onclick = () => { if (!confirm('投了する？')) return; fx('投了…', '#555', 'GOOD GAME', 2200); addLog('me', myName + ' が投了しました'); send({ t: 'resign' }); };
+$('btnStop').onclick = () => { SFX.stop(); fx('ストップ！', '#ff2a12', myName); addLog('me', myName + '：ストップ！'); send({ t: 'stop' }); };
+$('btnShuffle').onclick = () => { addLog('me', myName + '：シャッフルします'); send({ t: 'shuffle' }); };
+function doReset(announce = true) { me = { ...START }; op = { ...START }; turn = 1; myTurn = null; phase = 0; renderAll(); renderPhases(); if (announce !== null) addLog('sys', 'リセットしました'); }
+$('btnReset').onclick = () => { if (!confirm('シールド・手札・ターンをリセットする？')) return; doReset(); send({ t: 'reset' }); };
+$('btnResign').onclick = () => { if (!confirm('投了する？')) return; fx('投了…', '#444', 'GOOD GAME', 2200); addLog('me', myName + ' が投了しました'); send({ t: 'resign' }); };
 $('btnMic').onclick = () => { micOn = !micOn; if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = micOn); $('btnMic').textContent = micOn ? 'マイク ON' : 'マイク OFF'; };
 $('btnSound').onclick = () => { soundOn = !soundOn; $('btnSound').textContent = soundOn ? '効果音 ON' : '効果音 OFF'; };
 
@@ -580,7 +742,7 @@ function sendChat() { const t = $('chatIn').value.trim(); if (!t) return; addLog
 $('btnSend').onclick = sendChat;
 $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) sendChat(); });
 
-renderCounters(); setTurnColor(); initCam(); initPeer();
+renderAll(); renderPhases(); initCam(); initPeer();
 </script>
 </body>
 </html>
