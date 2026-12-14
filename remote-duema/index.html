@@ -315,6 +315,15 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
   <div class="txt manga"></div><div class="sub"></div></div>
 
 <script>
+// ---------- いつも最新版を使う（ブラウザに古い版が残っていたら読みなおす） ----------
+const APP_VER = '4';
+(async () => {
+  try {
+    const r = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const APP_VER = '(\d+)'/);
+    if (m && m[1] !== APP_VER && !location.search.includes('v=' + m[1])) location.replace(location.pathname + '?v=' + m[1]);
+  } catch (e) {}
+})();
 const $ = (id) => document.getElementById(id);
 const PREFIX = 'rimobato-dm-';
 let peer = null, conn = null, call = null, localStream = null;
