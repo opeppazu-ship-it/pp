@@ -350,7 +350,7 @@ async function listCams() {
   if (cur) sel.value = cur;
 }
 async function openCam(deviceId) {
-  const video = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  const video = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } : { width: { ideal: 1280 }, height: { ideal: 720 } };
   const s = await navigator.mediaDevices.getUserMedia({ video, audio: { echoCancellation: true, noiseSuppression: true } });
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   localStream = s; localStream.getAudioTracks().forEach(t => t.enabled = micOn);
@@ -388,27 +388,65 @@ function enterGame() {
 function setStatus(text, on) { $('statusText').textContent = text; $('status').classList.toggle('on', !!on); }
 function canStart() {
   if (!localStream) { $('startErr').textContent = '先にカメラを許可してね'; return false; }
-  if (typeof Peer === 'undefined') { $('startErr').textContent = 'インターネットにつながっていないみたいです'; return false; }
+  if (typeof Peer === 'undefined' || !peer) { $('startErr').textContent = 'インターネットにつながっていないみたいです'; return false; }
   return true;
+}
+// ページを開いたらすぐに中継サーバーへつないでおく（ボタンを押したときに待たないため）
+const ICE = { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:global.stun.twilio.com:3478' }
+] };
+let myCode = '', peerReady = false, wantCreate = false, joinTimer = null;
+function initPeer() {
+  if (typeof Peer === 'undefined') return;
+  myCode = makeCode(); peerReady = false;
+  peer = new Peer(PREFIX + myCode, { config: ICE, debug: 0 });
+  peer.on('open', () => { peerReady = true; if (wantCreate) startCreate(); });
+  peer.on('call', c => { c.answer(localStream); setupCall(c); });
+  peer.on('connection', d => { if (!conn || !conn.open) setupConn(d); });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); initPeer(); return; }
+    if (e.type === 'peer-unavailable') { clearTimeout(joinTimer); joinFail('そのコードのへやが見つかりません。コードを確かめてね'); return; }
+    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') {
+      setStatus('再接続中…', false); setTimeout(() => { if (!peer.open) { peer.destroy(); initPeer(); } }, 2000); return;
+    }
+    addLog('sys', 'エラー：' + e.type);
+  });
+}
+function startCreate() {
+  wantCreate = false; roomCode = myCode; enterGame();
+  setStatus('相手を待っています', false); addLog('sys', 'へやを作りました。コード：' + roomCode);
 }
 $('btnCreate').onclick = () => {
   if (!canStart()) return;
-  roomCode = makeCode(); peer = new Peer(PREFIX + roomCode);
-  peer.on('open', () => { enterGame(); setStatus('相手を待っています', false); addLog('sys', 'へやを作りました。コード：' + roomCode); });
-  peer.on('call', c => { c.answer(localStream); setupCall(c); });
-  peer.on('connection', d => setupConn(d));
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); $('btnCreate').click(); return; }
-    $('startErr').textContent = 'エラー：' + e.type; setStatus('エラー', false); addLog('sys', 'エラー：' + e.type);
-  });
+  if (peerReady) startCreate(); else { wantCreate = true; $('startErr').textContent = '準備中…すぐにへやができます'; }
 };
+function joinFail(msg) {
+  $('start').style.display = 'flex'; $('startErr').textContent = msg; setStatus('つながっていません', false);
+}
+function doJoin() {
+  const c = peer.call(PREFIX + roomCode, localStream); setupCall(c);
+  setupConn(peer.connect(PREFIX + roomCode, { reliable: true }));
+  clearTimeout(joinTimer);
+  joinTimer = setTimeout(() => {
+    if (!(conn && conn.open)) {
+      $('opEmpty').querySelector('.big').textContent = 'つながりにくいです…';
+      addLog('sys', 'つながりにくいです。Wi-Fiを変える・VPNを切る・スマホのデータ通信にする、をためしてね');
+    }
+  }, 15000);
+}
 $('btnJoin').onclick = () => {
   if (!canStart()) return;
   roomCode = $('codeIn').value.trim().toUpperCase();
   if (roomCode.length !== 6) { $('startErr').textContent = 'コードは6文字だよ'; return; }
-  $('startErr').textContent = 'つないでいます…'; peer = new Peer();
-  peer.on('open', () => { const c = peer.call(PREFIX + roomCode, localStream); setupCall(c); setupConn(peer.connect(PREFIX + roomCode, { reliable: true })); });
-  peer.on('error', e => { $('startErr').textContent = e.type === 'peer-unavailable' ? 'そのコードのへやが見つかりません' : 'エラー：' + e.type; });
+  if (roomCode === myCode) { $('startErr').textContent = 'それは自分のコードだよ'; return; }
+  enterGame();
+  $('opEmpty').querySelector('.big').textContent = '相手につないでいます…';
+  $('opEmpty').querySelector('.code').textContent = roomCode;
+  $('opEmpty').lastElementChild.textContent = 'ふつうは数秒でつながります';
+  setStatus('接続中…', false);
+  if (peerReady) doJoin(); else peer.once('open', doJoin);
 };
 $('btnCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(roomCode); addLog('sys', 'コードをコピーしました：' + roomCode); };
 
@@ -421,7 +459,7 @@ function setupConn(d) {
   conn = d;
   d.on('open', () => {
     if ($('start').style.display !== 'none') enterGame();
-    setStatus('接続中', true);
+    clearTimeout(joinTimer); setStatus('つながりました', true);
     send({ t: 'hello', name: myName }); send({ t: 'counters', v: me });
   });
   d.on('data', onData);
@@ -542,7 +580,7 @@ function sendChat() { const t = $('chatIn').value.trim(); if (!t) return; addLog
 $('btnSend').onclick = sendChat;
 $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) sendChat(); });
 
-renderCounters(); setTurnColor(); initCam();
+renderCounters(); setTurnColor(); initCam(); initPeer();
 </script>
 </body>
 </html>
