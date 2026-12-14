@@ -195,6 +195,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 .sbring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;border:10px solid #fff;box-shadow:0 0 40px var(--glow),inset 0 0 40px var(--glow);opacity:0}
 .sbspark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 20px var(--glow)}
 .sbflash{position:absolute;inset:0;background:#fff;opacity:0}
+#sb .sbtxt.long{font-size:min(9vw,100px)}
 #sb .sbtxt{position:absolute;left:0;right:0;top:50%;margin-top:-80px;text-align:center;font-size:min(11vw,120px);line-height:1.05;white-space:pre-line;opacity:0;
   -webkit-text-stroke:6px #000;filter:drop-shadow(7px 7px 0 #000) drop-shadow(0 0 30px var(--glow))}
 #sb .sbsub{position:absolute;left:0;right:0;top:50%;margin-top:120px;text-align:center;font-family:"Dela Gothic One",sans-serif;font-size:24px;letter-spacing:4px;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;opacity:0}
@@ -288,9 +289,11 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
       <div class="grid3">
         <button class="callbtn purple" data-call="break">ブレイク！</button>
         <button class="callbtn purple" data-call="wbreak">W・<br>ブレイク！</button>
+        <button class="callbtn purple" data-call="tbreak">T・<br>ブレイク！</button>
+        <button class="callbtn red" data-call="world" style="grid-column:1 / -1;min-height:50px;font-size:17px">ワールド・ブレイク！</button>
         <button class="callbtn gold" data-call="trigger">S・<br>トリガー！</button>
         <button class="callbtn blue" data-call="block">ブロック！</button>
-        <button class="callbtn red" data-call="todome" style="grid-column:span 2">とどめだ！</button>
+        <button class="callbtn red" data-call="todome">とどめだ！</button>
       </div>
     </div>
     <div class="panel">
@@ -329,7 +332,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 
 <script>
 // ---------- いつも最新版を使う（ブラウザに古い版が残っていたら読みなおす） ----------
-const APP_VER = '10';
+const APP_VER = '11';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
@@ -505,6 +508,8 @@ const CALLS = {
   attack: ['アタック！', '#ff2a12', 'attack'],
   break: ['ブレイク！', '#8a3dff', 'break'],
   wbreak: ['W・ブレイク！', '#8a3dff', 'break'],
+  tbreak: ['T・ブレイク！', '#8a3dff', 'break'],
+  world: ['ワールド・ブレイク！', '#8a3dff', 'break'],
   trigger: ['S・トリガー\n発動！', '#ffbf1f', 'trigger'],
   block: ['ブロック！', '#1f8bff', 'attack'],
   direct: ['ダイレクト\nアタック！', '#c40000', 'attack'],
@@ -567,18 +572,24 @@ function shieldBreak(count, who, mineBroken) {
   // 割れるのが自分のシールドなら赤むらさき、相手のシールドなら青
   const pal = mineBroken ? ['#5a0f6e', '#1e0330', '#e04cff'] : ['#0f3a8a', '#04153d', '#4aa8ff'];
   root.style.setProperty('--glow', pal[2]);
-  stage.innerHTML = ''; $('sbTxt').style.opacity = 0; $('sbSub').style.opacity = 0;
+  stage.innerHTML = ''; ['sbTxt', 'sbSub'].forEach(id => { $(id).getAnimations().forEach(a => a.cancel()); $(id).style.opacity = 0; });
   const lines = root.querySelector('.sblines'); lines.classList.remove('go'); void lines.offsetWidth; lines.classList.add('go');
   root.classList.remove('show'); void root.offsetWidth; root.classList.add('show');
-  const W = 220, H = 308, gap = count > 1 ? 150 : 0;
+  const W = 220, H = 308, world = count >= 5;
+  const sc = count >= 5 ? Math.min(.72, (innerWidth - 40) / (5 * 230)) : count === 3 ? Math.min(.88, (innerWidth - 40) / (3 * 240)) : count === 2 ? Math.min(1, (innerWidth - 40) / 560) : 1;
+  const spacing = count > 1 ? (W * sc + (count >= 5 ? 24 : 70)) : 0;
+  const step = world ? 110 : count === 3 ? 380 : 520;       // カードが出てくる間かく
   for (let n = 0; n < count; n++) {
-    const dx = count > 1 ? (n === 0 ? -gap : gap) : 0;
-    setTimeout(() => { if (gen === sbGen) breakOne(stage, dx, pal, W, H, n); }, n * 520);
+    const dx = (n - (count - 1) / 2) * spacing;
+    // ワールド・ブレイクは、全部ならんでから一気に割れる
+    const opts = world ? { sc, crackAt: 400 + (count - 1) * step - n * step, shatterAt: 640 + (count - 1) * step - n * step, quiet: n > 0 } : { sc, crackAt: 400, shatterAt: 640 };
+    setTimeout(() => { if (gen === sbGen) breakOne(stage, dx, pal, W, H, n, opts); }, n * step);
   }
-  const textAt = 620 + (count - 1) * 520;
+  const textAt = world ? 720 + (count - 1) * step : 620 + (count - 1) * step;
   setTimeout(() => {
     if (gen !== sbGen) return;
-    const t = $('sbTxt'); t.textContent = count > 1 ? 'W・ブレイク！！' : 'シールド\nブレイク！！';
+    const t = $('sbTxt'); t.textContent = world ? 'ワールド・\nブレイク！！！' : count === 3 ? 'T・ブレイク！！' : count === 2 ? 'W・ブレイク！！' : 'シールド\nブレイク！！';
+    t.classList.toggle('long', world);
     t.animate([{ opacity: 0, transform: 'skew(-10deg) rotate(-6deg) scale(3)' }, { opacity: 1, transform: 'skew(-10deg) rotate(-6deg) scale(.92)', offset: .7 }, { opacity: 1, transform: 'skew(-10deg) rotate(-6deg) scale(1)' }],
       { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' });
     const sb = $('sbSub'); sb.textContent = who; sb.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 200, fill: 'forwards' });
@@ -588,12 +599,14 @@ function shieldBreak(count, who, mineBroken) {
     root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => {
       if (gen !== sbGen) return; root.classList.remove('show'); root.getAnimations().forEach(a => a.cancel()); stage.innerHTML = ''; sbBusy = false;
     };
-  }, textAt + 1500);
+  }, textAt + (world ? 2000 : 1500));
 }
-function breakOne(stage, dx, pal, W, H, n) {
+function breakOne(stage, dx, pal, W, H, n, opts) {
+  const sc = opts.sc || 1;
   const card = document.createElement('div'); card.className = 'sbcard';
   card.style.setProperty('--c1', pal[0]); card.style.setProperty('--c2', pal[1]); card.style.setProperty('--glow', pal[2]);
   card.style.left = 'calc(50% + ' + dx + 'px)';
+  card.style.width = W * sc + 'px'; card.style.height = H * sc + 'px'; card.style.margin = (-H * sc / 2) + 'px 0 0 ' + (-W * sc / 2) + 'px';
   card.innerHTML = '<div class="sbface"></div>';
   // ひびの線（真ん中から外へ）
   let paths = '';
@@ -605,7 +618,7 @@ function breakOne(stage, dx, pal, W, H, n) {
   card.insertAdjacentHTML('beforeend', '<svg class="sbcrack" viewBox="0 0 220 308" aria-hidden="true">' + paths + '</svg>');
   stage.appendChild(card);
   // 1) カードが飛んでくる
-  SB.whoosh();
+  if (!opts.quiet || n % 2 === 0) SB.whoosh();
   card.animate([
     { transform: 'translateZ(-900px) rotateY(-70deg) rotateZ(-20deg)', opacity: 0, filter: 'blur(6px)' },
     { transform: 'translateZ(60px) rotateY(10deg) rotateZ(4deg)', opacity: 1, filter: 'blur(0)', offset: .75 },
@@ -613,12 +626,12 @@ function breakOne(stage, dx, pal, W, H, n) {
   ], { duration: 380, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' });
   // 2) ひびが入る
   setTimeout(() => {
-    card.querySelector('.sbcrack').classList.add('go'); SB.crack();
+    card.querySelector('.sbcrack').classList.add('go'); if (!opts.quiet) SB.crack();
     card.animate([{ transform: 'rotateY(-8deg) rotateZ(-3deg) scale(1)' }, { transform: 'rotateY(-8deg) rotateZ(-3deg) scale(1.04) translateX(-4px)' }, { transform: 'rotateY(-8deg) rotateZ(-3deg) scale(1.04) translateX(4px)' }, { transform: 'rotateY(-8deg) rotateZ(-3deg) scale(1.05)' }], { duration: 200, fill: 'forwards' });
-  }, 400);
+  }, opts.crackAt);
   // 3) こなごなに割れる
   setTimeout(() => {
-    SB.shatter(); SB.hit();
+    if (!opts.quiet) { SB.shatter(); if (opts.sc < .8) setTimeout(SB.shatter, 90); }
     const flash = document.createElement('div'); flash.className = 'sbflash'; stage.appendChild(flash);
     flash.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
     const wrap = document.querySelector('.wrap'); wrap.classList.remove('sbshake'); void wrap.offsetWidth; wrap.classList.add('sbshake');
@@ -659,11 +672,12 @@ function breakOne(stage, dx, pal, W, H, n) {
       sp.animate([{ transform: 'translate(0,0) scale(1.4)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.2)', opacity: 0 }],
         { duration: rnd(500, 1000), easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
     }
-  }, 640);
+  }, opts.shatterAt);
 }
 function showCall(k, who) {
   const c = CALLS[k]; if (!c) return;
-  if (k === 'break' || k === 'wbreak') { shieldBreak(k === 'wbreak' ? 2 : 1, who + ' のアタック！', who !== myName); return; }
+  const BRK = { break: 1, wbreak: 2, tbreak: 3, world: 5 };
+  if (BRK[k]) { shieldBreak(BRK[k], who + ' のアタック！', who !== myName); return; }
   SFX[c[2]](); fx(c[0], c[1], who, 1300);
   if (k === 'direct' || k === 'todome' || k === 'wbreak') shake('opStage');
 }
