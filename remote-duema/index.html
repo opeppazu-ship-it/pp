@@ -221,10 +221,6 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 
 <div class="wrap">
   <div class="left">
-    <div class="shieldrow" id="opShieldRow">
-      <div class="lab manga" id="opShieldLab">あいての<br>シールド<span id="opShieldNum">5</span></div>
-      <div class="shields" id="opShields"></div>
-    </div>
     <div class="stage" id="opStage">
       <div class="zonelabel" id="opTag">あいてのバトルゾーン</div>
       <div class="tools">
@@ -236,14 +232,6 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
         <div class="big manga">対戦相手を待っています</div>
         <div class="code" id="bigCode">------</div>
         <div>このコードを相手に教えてね</div>
-      </div>
-    </div>
-    <div class="shieldrow" id="myShieldRow">
-      <div class="lab manga">じぶんの<br>シールド<span id="myShieldNum">5</span></div>
-      <div class="shields" id="myShields"></div>
-      <div class="rowbtns">
-        <button id="btnBreak1" class="purple">ブレイクされた</button>
-        <button id="btnAddShield">＋1</button>
       </div>
     </div>
     <div class="bottom">
@@ -262,30 +250,25 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
         <button id="btnNext" class="red callbtn" style="min-height:52px;font-size:17px">次のフェイズへ</button>
       </div>
       <div class="row" style="margin-top:6px">
-        <button id="btnCharge" class="callbtn" style="font-size:13px">マナチャージ</button>
-        <button id="btnEnd" class="gold callbtn" style="font-size:13px">ターンエンド</button>
+        <button id="btnEnd" class="gold callbtn" style="font-size:15px;min-height:46px">ターンエンド</button>
       </div>
     </div>
     <div class="panel">
       <h2 class="manga">宣言</h2>
       <div class="grid3">
-        <button class="callbtn red" data-call="attack">アタック！</button>
         <button class="callbtn purple" data-call="break">ブレイク！</button>
         <button class="callbtn purple" data-call="wbreak">W・<br>ブレイク！</button>
         <button class="callbtn gold" data-call="trigger">S・<br>トリガー！</button>
         <button class="callbtn blue" data-call="block">ブロック！</button>
         <button class="callbtn red" data-call="direct">ダイレクト<br>アタック！</button>
-        <button class="callbtn" data-call="summon">召喚！</button>
-        <button class="callbtn" data-call="spell">呪文！</button>
         <button class="callbtn red" data-call="todome">とどめだ！</button>
       </div>
     </div>
     <div class="panel">
       <h2 class="manga">フェアプレイ</h2>
       <div class="grid2">
-        <button id="btnFirst" class="gold">デュエマ開始<br>（先攻を決める）</button>
+        <button id="btnFirst" class="gold" style="grid-column:1 / -1;min-height:48px">デュエマ開始（先攻を決める）</button>
         <button id="btnDice">サイコロ</button>
-        <button id="btnShuffle">シャッフルするよ</button>
         <button id="btnStop" class="red">ストップ！</button>
       </div>
     </div>
@@ -316,7 +299,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 
 <script>
 // ---------- いつも最新版を使う（ブラウザに古い版が残っていたら読みなおす） ----------
-const APP_VER = '4';
+const APP_VER = '5';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
@@ -428,7 +411,7 @@ function renderPhases() {
   const c = myTurn === null ? '#ffbf1f' : (myTurn ? '#ff2a12' : '#1f8bff');
   document.documentElement.style.setProperty('--turn', c);
   const mine = myTurn === true;
-  $('btnNext').disabled = !mine; $('btnEnd').disabled = !mine; $('btnCharge').disabled = !mine;
+  $('btnNext').disabled = !mine; $('btnEnd').disabled = !mine;
 }
 function setPhase(i, announce = true) {
   phase = i; renderPhases(); send({ t: 'phase', i, turn });
@@ -458,14 +441,6 @@ $('btnNext').onclick = () => {
   setPhase(phase + 1);
   if (phase === 4) { SFX.attack(); fx('アタック\nフェイズ！', '#ff2a12', '', 1000); }
 };
-$('btnCharge').onclick = () => {
-  if (!myTurn) return;
-  if (me.hand <= 0) { addLog('sys', '手札がありません'); return; }
-  me.hand--; me.mana++; renderCounters(); bump('mana'); send({ t: 'counters', v: me }); SFX.charge();
-  fx('マナチャージ！', '#1ec95a', '手札 → マナゾーン', 900); addLog('me', myName + '：マナチャージ');
-  send({ t: 'call', k: 'charge' });
-  if (phase < 3) setPhase(3, false);
-};
 function endTurn() {
   if (!myTurn) return;
   phase = 5; renderPhases(); turn++; myTurn = false; SFX.phase();
@@ -474,35 +449,6 @@ function endTurn() {
   setTimeout(() => { phase = 0; renderPhases(); }, 900);
 }
 $('btnEnd').onclick = endTurn;
-
-// ---------- シールド ----------
-function renderShields() {
-  const mk = (box, n, mine) => {
-    box.innerHTML = ''; const total = Math.max(5, n);
-    for (let i = 0; i < total; i++) {
-      const d = document.createElement(mine ? 'button' : 'div');
-      d.className = 'sh' + (mine ? ' my' : ' op') + (i < n ? '' : ' broken');
-      d.innerHTML = '<i>' + (i + 1) + '</i>';
-      if (mine) {
-        d.setAttribute('aria-label', 'シールド' + (i + 1)); d.style.padding = '0'; d.style.minHeight = '0';
-        if (i < n) d.onclick = () => breakMine(d);
-      }
-      box.appendChild(d);
-    }
-  };
-  mk($('opShields'), op.shield, false); mk($('myShields'), me.shield, true);
-  $('opShieldNum').textContent = op.shield; $('myShieldNum').textContent = me.shield;
-}
-function breakMine(el) {
-  if (me.shield <= 0) return;
-  me.shield--; shatter(el || $('myShields')); renderAll(); send({ t: 'counters', v: me });
-  SFX.break(); shake('myShieldRow');
-  fx('ブレイク！', '#8a3dff', myName + ' のシールド', 1100);
-  addLog('sys', myName + ' のシールドがブレイクされた！（残り ' + me.shield + '）');
-  if (me.shield === 0) setTimeout(() => fx('シールド\nゼロ！', '#c40000', 'ピンチ！', 1500), 1200);
-}
-$('btnBreak1').onclick = () => { const live = $('myShields').querySelectorAll('.sh:not(.broken)'); breakMine(live[live.length - 1]); };
-$('btnAddShield').onclick = () => { me.shield++; renderAll(); send({ t: 'counters', v: me }); SFX.click(); addLog('me', myName + '：シールドを1まい追加'); };
 
 // ---------- カウンター ----------
 function gems(n) {
@@ -524,7 +470,7 @@ function renderCounters() {
     box.appendChild(div);
   });
 }
-function renderAll() { renderCounters(); renderShields(); }
+function renderAll() { renderCounters(); }
 function bump(k) { const e = $('num-' + k); if (e) e.classList.add('bump'); }
 
 // ---------- 宣言ボタン ----------
@@ -678,15 +624,7 @@ function onData(m) {
       opName = m.name || 'あいて'; $('opTag').textContent = opName + ' のバトルゾーン'; addLog('sys', opName + ' さんが入りました'); renderPhases();
       if (!greeted) { greeted = true; SFX.start(); fx('デュエリスト\n入場！', '#ff7a00', myName + '  VS  ' + opName, 2000); }
       break;
-    case 'counters': {
-      const before = op.shield; op = m.v; renderAll();
-      if (op.shield < before) {
-        const live = $('opShields').querySelectorAll('.sh'); shatter(live[op.shield] || $('opShields'));
-        SFX.break(); shake('opShieldRow'); fx('ブレイク！', '#1f8bff', opName + ' のシールド', 1100);
-        addLog('sys', opName + ' のシールドをブレイク！（残り ' + op.shield + '）');
-      }
-      break;
-    }
+    case 'counters': op = m.v; renderAll(); break;
     case 'phase': if (myTurn === false) { phase = m.i; renderPhases(); } break;
     case 'call': showCall(m.k, opName); addLog('op', opName + '：' + CALLS[m.k][0].replace('\n', '')); break;
     case 'chat': addLog('op', opName + '：' + m.text); break;
@@ -714,7 +652,7 @@ function decideFirst(iAmFirst) {
   renderAll(); renderPhases(); SFX.start();
   const who = iAmFirst ? myName : opName;
   fx('デュエマ・\nスタート！', '#ff2a12', '先攻は ' + who, 2300);
-  addLog('sys', 'デュエマ・スタート！ 先攻は ' + who + '。シールド5まい・手札5まいで開始');
+  addLog('sys', 'デュエマ・スタート！ 先攻は ' + who + '。手札5まいで開始');
   if (iAmFirst) setTimeout(startMyTurn, 2400); else renderPhases();
 }
 $('btnFirst').onclick = () => {
@@ -722,7 +660,6 @@ $('btnFirst').onclick = () => {
   const mine = Math.random() < 0.5; send({ t: 'first', first: mine ? 'sender' : 'receiver' }); decideFirst(mine);
 };
 $('btnStop').onclick = () => { SFX.stop(); fx('ストップ！', '#ff2a12', myName); addLog('me', myName + '：ストップ！'); send({ t: 'stop' }); };
-$('btnShuffle').onclick = () => { addLog('me', myName + '：シャッフルします'); send({ t: 'shuffle' }); };
 function doReset(announce = true) { me = { ...START }; op = { ...START }; turn = 1; myTurn = null; phase = 0; renderAll(); renderPhases(); if (announce !== null) addLog('sys', 'リセットしました'); }
 $('btnReset').onclick = () => { if (!confirm('シールド・手札・ターンをリセットする？')) return; doReset(); send({ t: 'reset' }); };
 $('btnResign').onclick = () => { if (!confirm('投了する？')) return; fx('投了…', '#444', 'GOOD GAME', 2200); addLog('me', myName + ' が投了しました'); send({ t: 'resign' }); };
