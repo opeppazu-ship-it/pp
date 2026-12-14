@@ -290,8 +290,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
         <button class="callbtn purple" data-call="wbreak">W・<br>ブレイク！</button>
         <button class="callbtn gold" data-call="trigger">S・<br>トリガー！</button>
         <button class="callbtn blue" data-call="block">ブロック！</button>
-        <button class="callbtn red" data-call="direct">ダイレクト<br>アタック！</button>
-        <button class="callbtn red" data-call="todome">とどめだ！</button>
+        <button class="callbtn red" data-call="todome" style="grid-column:span 2">とどめだ！</button>
       </div>
     </div>
     <div class="panel">
@@ -330,7 +329,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 
 <script>
 // ---------- いつも最新版を使う（ブラウザに古い版が残っていたら読みなおす） ----------
-const APP_VER = '9';
+const APP_VER = '10';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
